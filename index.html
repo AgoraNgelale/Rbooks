@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rbooks — Personal Library</title>
-  <link rel="stylesheet" href="./style.css?v=bookplate-1">
-  <script type="module" src="./reader.js?v=bookplate-1"></script>
+  <link rel="stylesheet" href="./style.css?v=reading-desk-1">
+  <script type="module" src="./reader.js?v=reading-desk-1"></script>
 </head>
 <body>
   <header class="masthead"><div class="bar"><a href="#" class="brand">Rbooks</a><div class="appearance">
@@ -56,7 +56,23 @@
         <span aria-hidden="true">/</span><span id="total"></span>
         <button id="next" type="button" aria-label="Next page" disabled>›</button>
       </div>
+      <details class="desk-panel contents">
+        <summary>Contents</summary>
+        <p id="chapter-status" class="desk-note" role="status">Finding chapters…</p>
+        <ol id="chapters" class="desk-list"></ol>
+      </details>
       <div class="reader-stage"><p id="status" role="status"></p><div id="paper" class="paper" tabindex="0" aria-label="PDF pages, scroll horizontally to turn pages"></div></div>
+      <details class="desk-panel bookmarks">
+        <summary>Bookmarks</summary>
+        <button id="bookmark-page" type="button" aria-pressed="false" disabled>Save this page</button>
+        <p id="bookmark-empty" class="desk-note">No bookmarks yet.</p>
+        <ul id="bookmarks" class="desk-list"></ul>
+        <div class="reading-progress">
+          <label for="reading-progress">Reading progress</label>
+          <progress id="reading-progress" value="0" max="100"></progress>
+          <p id="reading-position" class="desk-note"></p>
+        </div>
+      </details>
       <a class="pdf-link" href="./public/books/alice-in-wonderland.pdf" target="_blank" rel="noopener">Open original PDF</a>
     </section>
   </main>

@@ -13,6 +13,22 @@ let documentPromise;
 let book;
 let pages = [];
 let displayedWidth;
+let chapters = [];
+let chapterScan;
+const bookmarkButton = $('bookmark-page');
+let savedPages;
+try {
+  savedPages = new Set(JSON.parse(readSetting('bookmarks') || '[]').filter(Number.isInteger));
+} catch {
+  savedPages = new Set();
+}
+const chapterTitles = [
+  'Down the Rabbit-Hole', 'The Pool of Tears', 'A Caucus-Race and a Long Tale',
+  'The Rabbit Sends in a Little Bill', 'Advice from a Caterpillar', 'Pig and Pepper',
+  'A Mad Tea-Party', 'The Queen’s Croquet-Ground', 'The Mock Turtle’s Story',
+  'The Lobster Quadrille', 'Who Stole the Tarts?', 'Alice’s Evidence'
+];
+const chapterNumbers = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 let scrollFrame;
 const renders = new Map();
 let currentPage = Math.max(1, parseInt(readSetting('page'), 10) || 1);
@@ -69,6 +85,89 @@ function setCurrent(page) {
   $('previous').disabled = page === 1;
   $('next').disabled = page === book.numPages;
   if (changed || !readSetting('page')) saveSetting('page', page);
+  updateDesk(page);
+}
+
+function deskLink(label, page) {
+  const item = document.createElement('li');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.onclick = () => goTo(page);
+  item.append(button);
+  return item;
+}
+
+function activeChapter(page) {
+  return chapters.findLast(chapter => chapter.page <= page);
+}
+
+function updateDesk(page) {
+  const chapter = activeChapter(page);
+  for (const entry of chapters) {
+    if (entry === chapter) entry.button.setAttribute('aria-current', 'location');
+    else entry.button.removeAttribute('aria-current');
+  }
+  const percent = Math.round(page / book.numPages * 100);
+  $('reading-progress').value = percent;
+  $('reading-position').textContent = page + ' / ' + book.numPages + ' (' + percent + '%)';
+  bookmarkButton.disabled = false;
+  bookmarkButton.setAttribute('aria-pressed', String(savedPages.has(page)));
+  bookmarkButton.textContent = savedPages.has(page) ? 'Remove bookmark' : 'Save this page';
+}
+
+function renderBookmarks() {
+  const items = [...savedPages].sort((a, b) => a - b).map(page => {
+    const chapter = activeChapter(page);
+    return deskLink('Page ' + page + (chapter ? ' · ' + chapter.title : ''), page);
+  });
+  $('bookmarks').replaceChildren(...items);
+  $('bookmark-empty').hidden = items.length > 0;
+}
+
+bookmarkButton.onclick = () => {
+  if (savedPages.has(currentPage)) savedPages.delete(currentPage);
+  else savedPages.add(currentPage);
+  saveSetting('bookmarks', JSON.stringify([...savedPages]));
+  updateDesk(currentPage);
+  renderBookmarks();
+};
+
+const wideDesk = window.matchMedia('(min-width: 62rem)');
+function syncPanels() {
+  for (const panel of document.querySelectorAll('.desk-panel')) panel.open = wideDesk.matches;
+}
+wideDesk.addEventListener('change', syncPanels);
+syncPanels();
+
+async function findChapters(pdf) {
+  const found = new Map();
+  for (let start = 1; start <= pdf.numPages; start += 6) {
+    await Promise.all(Array.from({length: Math.min(6, pdf.numPages - start + 1)}, async (_, index) => {
+      const number = start + index;
+      const page = await pdf.getPage(number);
+      const words = await page.getTextContent();
+      const heading = words.items.slice(0, 32).map(item => item.str || '').join(' ').replace(/\s+/g, ' ');
+      const match = heading.match(/\bchapter\s+(XII|XI|IX|VIII|VII|VI|IV|III|II|X|V|I)\b/i);
+      if (!match) return;
+      const chapter = chapterNumbers.indexOf(match[1].toUpperCase());
+      const normalize = value => value.toLowerCase().replace(/[^a-z]/g, '');
+      const rest = heading.slice(match.index + match[0].length);
+      if (!normalize(rest).startsWith(normalize(chapterTitles[chapter]))) return;
+      if (!found.has(chapter) || number < found.get(chapter)) found.set(chapter, number);
+    }));
+    if (found.size === chapterTitles.length) break;
+  }
+  chapters = [...found.entries()].sort((a, b) => a[1] - b[1]).map(([index, page]) => {
+    const title = chapterTitles[index];
+    const item = deskLink(chapterNumbers[index] + '. ' + title, page);
+    $('chapters').append(item);
+    return { title, page, button: item.firstElementChild };
+  });
+  $('chapter-status').hidden = chapters.length > 0;
+  $('chapter-status').textContent = 'Chapter headings are unavailable.';
+  updateDesk(currentPage);
+  renderBookmarks();
 }
 
 function discard(slot, render) {
@@ -204,6 +303,10 @@ async function route() {
     }
     layoutPages();
     goTo(currentPage);
+    renderBookmarks();
+    chapterScan ??= findChapters(book).catch(() => {
+      $('chapter-status').textContent = 'Chapter headings are unavailable.';
+    });
     status.textContent = '';
   } catch {
     documentPromise = null;

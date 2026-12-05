@@ -219,3 +219,62 @@ body.reader-expanded { overflow: hidden; }
   .reader-book { padding-block: .65rem .3rem; }
   .page-control { margin-top: .2rem; }
 }
+
+#reader:not(.expanded) {
+  border: 1px solid var(--line);
+  background: linear-gradient(118deg, var(--surface), var(--bg));
+}
+.reader-header { margin-top: 0; }
+.reader-book {
+  position: relative; isolation: isolate; justify-content: center;
+  padding: 1rem clamp(.75rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--line);
+}
+.reader-book::after {
+  content: ""; position: absolute; inset: 0 0 0 auto; width: 34%; z-index: -1;
+  background: url("./public/books/reading-desk-woodland.webp") right bottom / contain no-repeat;
+  mix-blend-mode: multiply; opacity: .48; pointer-events: none;
+}
+[data-theme="dark"] .reader-book::after { filter: invert(1); mix-blend-mode: screen; opacity: .25; }
+.book-title h1 { max-width: none; font-style: italic; }
+.reader-book .cover { width: clamp(3.3rem, 7vw, 5rem); }
+#reader:not(.expanded) .page-control { justify-self: center; margin: -.35rem 0 -.8rem; z-index: 1; align-self: start; }
+.reader-stage { padding-top: .95rem; }
+.desk-panel {
+  align-self: start; min-width: 0; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: .65rem;
+  box-shadow: 0 .2rem .55rem #0002, inset 0 1px #ffffff36;
+  padding: .65rem; margin: .35rem .65rem;
+}
+.contents { grid-area: contents; }
+.bookmarks { grid-area: bookmarks; }
+.desk-panel summary { padding: .22rem .32rem .5rem; cursor: pointer; font: 600 1.06rem Georgia, serif; }
+.desk-panel[open] summary, .reading-progress { border-bottom: 1px solid var(--line); margin-bottom: .55rem; }
+.desk-note { margin: .45rem .3rem; color: var(--muted); font-size: .82rem; }
+.desk-list { list-style: none; margin: 0; padding: 0; max-height: 48vh; overflow: auto; }
+.desk-list button { min-width: 0; width: 100%; border: 0; background: transparent; text-align: left; font: .95rem/1.25 Georgia, serif; }
+.desk-list button:hover, .desk-list button[aria-current="location"] { background: var(--line); }
+.contents button::before { content: "• "; color: var(--accent); }
+.bookmarks li + li { border-top: 1px solid var(--line); }
+#bookmark-page { width: 100%; font-size: .82rem; }
+#bookmark-page[aria-pressed="true"] { background: var(--accent); color: var(--button-ink); }
+.reading-progress { border-bottom: 0; border-top: 1px solid var(--line); margin: .6rem 0 0; padding: .55rem .3rem 0; }
+.reading-progress label { font: 600 .95rem Georgia, serif; }
+.reading-progress progress { width: 100%; accent-color: var(--accent); }
+.reading-progress .desk-note { margin-inline: 0; }
+#reader.expanded .desk-panel { display: none; }
+#reader:not(.expanded) {
+  grid-template: "header" auto "book" auto "controls" auto "stage" auto "contents" auto "bookmarks" auto "source" auto / minmax(0,1fr);
+}
+@media (min-width: 62rem) {
+  body:has(#reader:not([hidden])) main { max-width: 92rem; }
+  #reader:not(.expanded) {
+    grid-template: "header header header" auto "book book book" auto "contents controls bookmarks" auto
+      "contents stage bookmarks" auto ". source ." auto / minmax(10rem, 1fr) minmax(0, 3.1fr) minmax(10rem, 1fr);
+    column-gap: .6rem;
+  }
+  .desk-panel { margin-top: .8rem; position: sticky; top: .75rem; }
+  .contents { margin-inline-end: 0; }
+  .bookmarks { margin-inline-start: 0; }
+  #reader:not(.expanded) .reader-stage { margin-inline: 0; }
+}
