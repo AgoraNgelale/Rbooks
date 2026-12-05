@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rbooks — Personal Library</title>
-  <link rel="stylesheet" href="./style.css?v=themes-1">
+  <link rel="stylesheet" href="./style.css?v=reader-design-1">
   <script type="module" src="./reader.js?v=themes-1"></script>
 </head>
 <body>
@@ -41,16 +41,16 @@
         </select></label>
         <button data-dark-mode type="button" aria-pressed="false">Dark mode</button>
       </div></div>
-      <h1 id="reader-title">Alice’s Adventures in Wonderland</h1>
+      <div class="reader-book"><div class="reader-spine" aria-hidden="true"></div><div><h1 id="reader-title">Alice’s Adventures in Wonderland</h1><p class="muted">Lewis Carroll</p></div></div>
       <div class="controls" aria-label="Page and zoom controls">
-        <button id="previous" type="button" disabled>Previous</button>
+        <div class="page-control"><button id="previous" type="button" aria-label="Previous page" disabled>←</button>
         <label>Page <input id="page" type="number" min="1" value="1" disabled></label>
         <span id="total"></span>
-        <button id="next" type="button" disabled>Next</button>
+        <button id="next" type="button" aria-label="Next page" disabled>→</button></div>
         <label>Zoom <select id="zoom" disabled><option value="1">Fit width</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
       </div>
-      <p id="status" role="status"></p>
-      <div id="paper" class="paper" tabindex="0" aria-label="PDF pages, scroll horizontally to turn pages"></div>
+      
+      <div class="reader-stage"><p id="status" role="status"></p><div id="paper" class="paper" tabindex="0" aria-label="PDF pages, scroll horizontally to turn pages"></div></div>
       <a class="pdf-link" href="./public/books/alice-in-wonderland.pdf" target="_blank" rel="noopener">Open original PDF</a>
     </section>
   </main>
