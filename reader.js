@@ -56,7 +56,7 @@ function setPalette(palette) {
 
 const savedPalette = readSetting('palette');
 setPalette(['paper', 'modern', 'forest'].includes(savedPalette) ? savedPalette : 'paper');
-setDarkMode(readSetting('theme') === 'dark');
+setDarkMode(readSetting('theme') !== 'light');
 
 for (const control of paletteControls) {
   control.addEventListener('change', () => {

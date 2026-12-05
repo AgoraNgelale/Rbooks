@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rbooks — Personal Library</title>
   <link rel="stylesheet" href="./style.css?v=study-room-2">
-  <script type="module" src="./reader.js?v=study-room-1"></script>
+  <script type="module" src="./reader.js?v=dark-default"></script>
 </head>
 <body>
   <header class="masthead"><div class="bar"><a href="#" class="brand">Rbooks</a><div class="appearance">
@@ -14,7 +14,7 @@
           <option value="modern">Modern Library</option>
           <option value="forest">Forest Study</option>
         </select></label>
-        <button data-dark-mode type="button" aria-pressed="false" title="Dark mode" aria-label="Dark mode"><span aria-hidden="true" class="mode-icon"></span></button>
+        <button data-dark-mode type="button" aria-pressed="true" title="Dark mode" aria-label="Dark mode"><span aria-hidden="true" class="mode-icon"></span></button>
       </div></div></header>
   <main>
     <section id="library" aria-labelledby="library-title">
@@ -59,7 +59,7 @@
           <option value="modern">Modern Library</option>
           <option value="forest">Forest Study</option>
         </select></label>
-        <button data-dark-mode type="button" aria-pressed="false" title="Dark mode" aria-label="Dark mode"><span aria-hidden="true" class="mode-icon"></span></button>
+        <button data-dark-mode type="button" aria-pressed="true" title="Dark mode" aria-label="Dark mode"><span aria-hidden="true" class="mode-icon"></span></button>
       </div>
           <div class="view-tools"><select id="zoom" aria-label="Zoom" disabled><option value="1">Fit width</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button id="fullscreen" type="button" aria-label="Fullscreen" title="Fullscreen" aria-pressed="false"><span aria-hidden="true">⛶</span></button></div>
         </div>
