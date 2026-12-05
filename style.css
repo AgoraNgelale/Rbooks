@@ -369,3 +369,6 @@ body.reader-expanded { overflow: hidden; }
   font: italic 700 clamp(1.2rem, 3vw, 2.2rem)/1 Georgia, serif;
   filter: none;
 }
+
+.study-shortcuts.single-panel { grid-template-columns: 1fr; }
+.study-display .oz-cover { font-size: clamp(2.5rem, 8vw, 5rem); }

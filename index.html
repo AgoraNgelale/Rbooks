@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rbooks — Personal Library</title>
-  <link rel="stylesheet" href="./style.css?v=oz">
-  <script type="module" src="./reader.js?v=oz"></script>
+  <link rel="stylesheet" href="./style.css?v=featured">
+  <script type="module" src="./reader.js?v=featured"></script>
 </head>
 <body>
   <header class="masthead"><div class="bar"><a href="#" class="brand">Rbooks</a><div class="appearance">
@@ -21,30 +21,30 @@
       <article class="study-feature">
         <div class="study-copy">
           <h1 id="library-title">My Library</h1>
-          <h2>Alice’s Adventures<br> in Wonderland</h2>
-          <p class="study-credit">Lewis Carroll · Illustrated by John Tenniel</p>
+          <h2 id="featured-title">Alice’s Adventures<br> in Wonderland</h2>
+          <p class="study-credit" id="featured-credit">Lewis Carroll · Illustrated by John Tenniel</p>
           <button id="open" class="study-open" type="button">Read book <span aria-hidden="true">→</span></button>
           <div class="study-position">
             <progress id="library-progress" max="77" value="0" aria-label="Reading progress"></progress>
             <p id="progress">77 pages</p>
           </div>
         </div>
-        <div class="study-display" aria-hidden="true"><div class="cover"></div></div>
+        <div class="study-display" aria-hidden="true"><div id="featured-cover" class="cover"></div></div>
       </article>
       <section class="study-panel library-shelf" aria-labelledby="shelf-title">
         <h2 id="shelf-title">On the shelf</h2>
         <article class="shelf-book">
-          <div class="cover oz-cover" aria-hidden="true">OZ</div>
+          <div id="shelf-cover" class="cover oz-cover" aria-hidden="true">OZ</div>
           <div>
-            <h3>The Wonderful Wizard of Oz</h3>
-            <p class="desk-note">L. Frank Baum · Illustrated by W. W. Denslow</p>
-            <p class="desk-note" id="oz-progress">312 pages</p>
-            <a id="open-oz" href="?book=oz#read" class="study-open">Read book <span aria-hidden="true">→</span></a>
+            <h3 id="shelf-book-title">The Wonderful Wizard of Oz</h3>
+            <p class="desk-note" id="shelf-credit">L. Frank Baum · Illustrated by W. W. Denslow</p>
+            <p class="desk-note" id="shelf-progress">312 pages</p>
+            <a id="open-shelf" href="?book=oz#read" class="study-open">Read book <span aria-hidden="true">→</span></a>
           </div>
         </article>
       </section>
-      <div class="study-shortcuts">
-        <section class="study-panel" aria-labelledby="study-chapters-title">
+      <div class="study-shortcuts" id="study-shortcuts">
+        <section class="study-panel" id="study-contents" aria-labelledby="study-chapters-title">
           <h2 id="study-chapters-title">Contents</h2>
           <p id="study-chapter-status" class="desk-note" role="status">Finding chapters…</p>
           <ol id="study-chapters" class="desk-list"></ol>

@@ -1,7 +1,12 @@
 const $ = (id) => document.getElementById(id);
 const isOz = new URLSearchParams(location.search).get('book') === 'oz';
 const ozTitle = 'The Wonderful Wizard of Oz';
-const ozPages = 312;
+const libraryBooks = {
+  alice: { title: 'Alice’s Adventures in Wonderland', credit: 'Lewis Carroll · Illustrated by John Tenniel', pages: 77, href: '#read' },
+  oz: { title: ozTitle, credit: 'L. Frank Baum · Illustrated by W. W. Denslow', pages: 312, href: '?book=oz#read' }
+};
+const aliceHeading = $('featured-title').cloneNode(true);
+let featuredId = 'alice';
 const pdfFile = isOz ? 'the-wonderful-wizard-of-oz.pdf' : 'alice-in-wonderland.pdf';
 const pdfUrl = new URL('./public/books/' + pdfFile, import.meta.url).href;
 const pdfJsBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
@@ -39,15 +44,47 @@ const renders = new Map();
 let currentPage = Math.max(1, parseInt(readSetting('page'), 10) || 1);
 
 function readSetting(key) {
-  try { return localStorage.getItem('rbooks.' + ((key === 'theme' || key === 'palette' || !isOz) ? 'alice' : 'oz') + '.' + key); } catch { return null; }
+  try { return localStorage.getItem('rbooks.' + ((key === 'theme' || key === 'palette' || key === 'last-book' || !isOz) ? 'alice' : 'oz') + '.' + key); } catch { return null; }
 }
 
-function readBookProgress(id) {
-  try { return localStorage.getItem('rbooks.' + id + '.page'); } catch { return null; }
+function readBookSetting(id, key) {
+  try { return localStorage.getItem('rbooks.' + id + '.' + key); } catch { return null; }
+}
+
+function updateLibrary() {
+  featuredId = readSetting('last-book') === 'oz' ? 'oz' : 'alice';
+  const shelfId = featuredId === 'alice' ? 'oz' : 'alice';
+  const featured = libraryBooks[featuredId];
+  const shelf = libraryBooks[shelfId];
+  const current = readBookSetting(featuredId, 'page');
+  const otherPage = readBookSetting(shelfId, 'page');
+  const heading = $('featured-title');
+  if (featuredId === 'alice') heading.replaceChildren(...aliceHeading.cloneNode(true).childNodes);
+  else heading.textContent = featured.title;
+  $('featured-credit').textContent = featured.credit;
+  $('shelf-book-title').textContent = shelf.title;
+  $('shelf-credit').textContent = shelf.credit;
+  for (const [id, bookId] of [['featured-cover', featuredId], ['shelf-cover', shelfId]]) {
+    $(id).classList.toggle('oz-cover', bookId === 'oz');
+    $(id).textContent = bookId === 'oz' ? 'OZ' : '';
+  }
+  $('library-progress').max = featured.pages;
+  $('library-progress').value = current || 0;
+  $('progress').textContent = current ? 'Page ' + current + ' of ' + featured.pages : featured.pages + ' pages';
+  $('shelf-progress').textContent = otherPage ? 'Page ' + otherPage + ' of ' + shelf.pages : shelf.pages + ' pages';
+  $('open').firstChild.textContent = current ? 'Continue reading ' : 'Read book ';
+  $('open-shelf').firstChild.textContent = otherPage ? 'Continue reading ' : 'Read book ';
+  $('open-shelf').href = shelf.href;
+  $('study-contents').hidden = featuredId === 'oz';
+  $('study-shortcuts').classList.toggle('single-panel', featuredId === 'oz');
+  renderBookmarks();
+  if (featuredId === 'alice') prepareBook().then(scanChapters).catch(() => {
+    $('study-chapter-status').textContent = 'Chapter headings are unavailable.';
+  });
 }
 
 function saveSetting(key, value) {
-  try { localStorage.setItem('rbooks.' + ((key === 'theme' || key === 'palette' || !isOz) ? 'alice' : 'oz') + '.' + key, value); } catch { /* Storage may be disabled. */ }
+  try { localStorage.setItem('rbooks.' + ((key === 'theme' || key === 'palette' || key === 'last-book' || !isOz) ? 'alice' : 'oz') + '.' + key, value); } catch { /* Storage may be disabled. */ }
 }
 
 function setDarkMode(enabled) {
@@ -136,9 +173,17 @@ function renderBookmarks() {
     return { page, label: 'Page ' + page + (chapter ? ' · ' + chapter.title : '') };
   });
   $('bookmarks').replaceChildren(...entries.map(({ label, page }) => deskLink(label, page)));
-  $('study-bookmarks').replaceChildren(...entries.map(({ label, page }) => deskLink(label, page, openAt)));
+  let shortcuts = entries.map(({ label, page }) => deskLink(label, page, openAt));
+  if (featuredId === 'oz') {
+    let ozBookmarks;
+    try { ozBookmarks = JSON.parse(readBookSetting('oz', 'bookmarks') || '[]'); }
+    catch { ozBookmarks = []; }
+    shortcuts = Array.isArray(ozBookmarks) ? ozBookmarks.filter(Number.isInteger).sort((a, b) => a - b)
+      .map(page => deskLink('Page ' + page, page, () => { location.href = '?book=oz&page=' + page + '#read'; })) : [];
+  }
+  $('study-bookmarks').replaceChildren(...shortcuts);
   $('bookmark-empty').hidden = entries.length > 0;
-  $('study-bookmark-empty').hidden = entries.length > 0;
+  $('study-bookmark-empty').hidden = shortcuts.length > 0;
 }
 
 bookmarkButton.onclick = () => {
@@ -319,20 +364,7 @@ async function route() {
   $('reader').hidden = !reading;
   if (!reading) {
     exitFullscreen().catch(() => {});
-    const ozPage = readBookProgress('oz');
-    $('oz-progress').textContent = ozPage ? 'Page ' + ozPage + ' of ' + ozPages : ozPages + ' pages';
-    $('open-oz').firstChild.textContent = ozPage ? 'Continue reading ' : 'Read book ';
-    const saved = readSetting('page');
-    const total = book?.numPages ?? 77;
-    $('library-progress').max = total;
-    $('library-progress').value = saved ? currentPage : 0;
-    $('progress').textContent = saved ? 'Page ' + currentPage + ' of ' + total : total + ' pages';
-    const arrow = $('open').lastElementChild;
-    $('open').replaceChildren(saved ? 'Continue reading' : 'Read book', arrow);
-    renderBookmarks();
-    prepareBook().then(scanChapters).catch(() => {
-      $('study-chapter-status').textContent = 'Chapter headings are unavailable.';
-    });
+    updateLibrary();
     return;
   }
   status.textContent = 'Loading book…';
@@ -351,7 +383,9 @@ async function route() {
       });
       paper.replaceChildren(...pages);
     }
-    const target = requestedPage ?? currentPage;
+    saveSetting('last-book', isOz ? 'oz' : 'alice');
+    const linkedPage = Number(new URLSearchParams(location.search).get('page'));
+    const target = requestedPage ?? (isOz && linkedPage > 0 ? linkedPage : currentPage);
     requestedPage = undefined;
     layoutPages();
     goTo(target);
@@ -363,7 +397,10 @@ async function route() {
   }
 }
 
-$('open').onclick = () => openAt(currentPage);
+$('open').onclick = () => {
+  if (featuredId === 'oz') location.href = libraryBooks.oz.href;
+  else openAt(currentPage);
+};
 $('previous').onclick = () => goTo(currentPage - 1);
 $('next').onclick = () => goTo(currentPage + 1);
 pageInput.onchange = () => goTo(pageInput.valueAsNumber);
