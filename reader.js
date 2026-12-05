@@ -146,7 +146,9 @@ function setExpanded(expanded) {
   reader.classList.toggle('expanded', expanded);
   document.body.classList.toggle('reader-expanded', expanded);
   fullscreen.setAttribute('aria-pressed', String(expanded));
-  fullscreen.textContent = expanded ? 'Exit fullscreen' : 'Fullscreen';
+  const label = expanded ? 'Exit fullscreen' : 'Fullscreen';
+  fullscreen.setAttribute('aria-label', label);
+  fullscreen.title = label;
 }
 
 async function exitFullscreen() {
@@ -188,7 +190,7 @@ async function route() {
     documentPromise ??= loadBook();
     book = await documentPromise;
     if ($('reader').hidden) return;
-    $('total').textContent = 'of ' + book.numPages;
+    $('total').textContent = String(book.numPages);
     pageInput.max = book.numPages;
     pageInput.disabled = false;
     zoom.disabled = false;

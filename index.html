@@ -4,26 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rbooks — Personal Library</title>
-  <link rel="stylesheet" href="./style.css?v=reader-design-1">
-  <script type="module" src="./reader.js?v=themes-1"></script>
+  <link rel="stylesheet" href="./style.css?v=bookplate-1">
+  <script type="module" src="./reader.js?v=bookplate-1"></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="bar"><a href="#" class="brand">R<span>books</span></a><div class="appearance">
-        <label class="palette-label">Theme <select data-palette>
+  <header class="masthead"><div class="bar"><a href="#" class="brand">Rbooks</a><div class="appearance">
+        <label class="palette-label"><select aria-label="Theme" data-palette>
           <option value="paper">Paper &amp; Ink</option>
           <option value="modern">Modern Library</option>
           <option value="forest">Forest Study</option>
         </select></label>
-        <button data-dark-mode type="button" aria-pressed="false">Dark mode</button>
-      </div></div>
-  </header>
+        <button data-dark-mode type="button" aria-pressed="false" title="Dark mode" aria-label="Dark mode"><span aria-hidden="true" class="mode-icon"></span></button>
+      </div></div></header>
   <main>
     <section id="library">
       <h1>My Library</h1>
       <p class="muted">1 book</p>
       <article class="book">
-        <div class="cover" aria-hidden="true"><span>Lewis Carroll</span><strong>Alice’s<br>Adventures in<br>Wonderland</strong><span>✦</span></div>
+        <div class="cover" aria-hidden="true"></div>
         <div class="details">
           <h2>Alice’s Adventures in Wonderland</h2>
           <p class="muted">Lewis Carroll · Illustrated by John Tenniel</p>
@@ -33,23 +31,31 @@
       </article>
     </section>
     <section id="reader" hidden aria-labelledby="reader-title">
-      <div class="reader-header"><a href="#" class="back">← My Library</a><button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button><div class="appearance">
-        <label class="palette-label">Theme <select data-palette>
+      <header class="reader-header">
+        <div class="bar">
+          <a href="#" class="brand">Rbooks</a>
+          <a href="#" class="back"><span aria-hidden="true">▤</span> Library</a>
+          <div class="appearance">
+        <label class="palette-label"><select aria-label="Theme" data-palette>
           <option value="paper">Paper &amp; Ink</option>
           <option value="modern">Modern Library</option>
           <option value="forest">Forest Study</option>
         </select></label>
-        <button data-dark-mode type="button" aria-pressed="false">Dark mode</button>
-      </div></div>
-      <div class="reader-book"><div class="reader-spine" aria-hidden="true"></div><div><h1 id="reader-title">Alice’s Adventures in Wonderland</h1><p class="muted">Lewis Carroll</p></div></div>
-      <div class="controls" aria-label="Page and zoom controls">
-        <div class="page-control"><button id="previous" type="button" aria-label="Previous page" disabled>←</button>
-        <label>Page <input id="page" type="number" min="1" value="1" disabled></label>
-        <span id="total"></span>
-        <button id="next" type="button" aria-label="Next page" disabled>→</button></div>
-        <label>Zoom <select id="zoom" disabled><option value="1">Fit width</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+        <button data-dark-mode type="button" aria-pressed="false" title="Dark mode" aria-label="Dark mode"><span aria-hidden="true" class="mode-icon"></span></button>
       </div>
-      
+          <div class="view-tools"><select id="zoom" aria-label="Zoom" disabled><option value="1">Fit width</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button id="fullscreen" type="button" aria-label="Fullscreen" title="Fullscreen" aria-pressed="false"><span aria-hidden="true">⛶</span></button></div>
+        </div>
+      </header>
+      <div class="reader-book">
+        <div class="cover" aria-hidden="true"></div>
+        <div class="book-title"><h1 id="reader-title">Alice’s Adventures in Wonderland</h1><p>Lewis Carroll</p></div>
+      </div>
+      <div class="page-control" role="group" aria-label="Page navigation">
+        <button id="previous" type="button" aria-label="Previous page" disabled>‹</button>
+        <input id="page" aria-label="Page number" type="number" min="1" value="1" disabled>
+        <span aria-hidden="true">/</span><span id="total"></span>
+        <button id="next" type="button" aria-label="Next page" disabled>›</button>
+      </div>
       <div class="reader-stage"><p id="status" role="status"></p><div id="paper" class="paper" tabindex="0" aria-label="PDF pages, scroll horizontally to turn pages"></div></div>
       <a class="pdf-link" href="./public/books/alice-in-wonderland.pdf" target="_blank" rel="noopener">Open original PDF</a>
     </section>
