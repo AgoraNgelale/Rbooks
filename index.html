@@ -4,12 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rbooks — Personal Library</title>
-  <link rel="stylesheet" href="./style.css?v=horizontal-1">
-  <script type="module" src="./reader.js?v=horizontal-1"></script>
+  <link rel="stylesheet" href="./style.css?v=themes-1">
+  <script type="module" src="./reader.js?v=themes-1"></script>
 </head>
 <body>
   <header class="masthead">
-    <div class="bar"><a href="#" class="brand">R<span>books</span></a><button id="theme" type="button" aria-pressed="false">Dark mode</button></div>
+    <div class="bar"><a href="#" class="brand">R<span>books</span></a><div class="appearance">
+        <label class="palette-label">Theme <select data-palette>
+          <option value="paper">Paper &amp; Ink</option>
+          <option value="modern">Modern Library</option>
+          <option value="forest">Forest Study</option>
+        </select></label>
+        <button data-dark-mode type="button" aria-pressed="false">Dark mode</button>
+      </div></div>
   </header>
   <main>
     <section id="library">
@@ -26,7 +33,14 @@
       </article>
     </section>
     <section id="reader" hidden aria-labelledby="reader-title">
-      <div class="reader-header"><a href="#" class="back">← My Library</a><button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button></div>
+      <div class="reader-header"><a href="#" class="back">← My Library</a><button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button><div class="appearance">
+        <label class="palette-label">Theme <select data-palette>
+          <option value="paper">Paper &amp; Ink</option>
+          <option value="modern">Modern Library</option>
+          <option value="forest">Forest Study</option>
+        </select></label>
+        <button data-dark-mode type="button" aria-pressed="false">Dark mode</button>
+      </div></div>
       <h1 id="reader-title">Alice’s Adventures in Wonderland</h1>
       <div class="controls" aria-label="Page and zoom controls">
         <button id="previous" type="button" disabled>Previous</button>

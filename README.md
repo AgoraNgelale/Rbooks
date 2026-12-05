@@ -1,6 +1,6 @@
 # Rbooks
 
-Rbooks is a web library and PDF reader prototype for GitHub Pages. It opens to a bookshelf, then lets you scroll or swipe horizontally to turn pages, jump to a page, zoom, or open the original PDF. Reading position and the light or dark theme are saved in the current browser.
+Rbooks is a web library and PDF reader prototype for GitHub Pages. It opens to a bookshelf, then lets you scroll or swipe horizontally to turn pages, jump to a page, zoom, or open the original PDF. Reading position and the selected palette and light or dark mode are saved in the current browser.
 
 ## Run locally
 

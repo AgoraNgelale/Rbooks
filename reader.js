@@ -7,7 +7,8 @@ const reader = $('reader');
 const fullscreen = $('fullscreen');
 const paper = $('paper');
 const status = $('status');
-const themeButton = $('theme');
+const paletteControls = document.querySelectorAll('[data-palette]');
+const darkModeButtons = document.querySelectorAll('[data-dark-mode]');
 let documentPromise;
 let book;
 let pages = [];
@@ -24,18 +25,36 @@ function saveSetting(key, value) {
   try { localStorage.setItem('rbooks.alice.' + key, value); } catch { /* Storage may be disabled. */ }
 }
 
-function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  themeButton.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
-  themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
+function setDarkMode(enabled) {
+  document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+  for (const button of darkModeButtons) {
+    button.setAttribute('aria-pressed', String(enabled));
+  }
 }
 
-setTheme(readSetting('theme') || 'light');
-themeButton.onclick = () => {
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  setTheme(theme);
-  saveSetting('theme', theme);
-};
+function setPalette(palette) {
+  document.documentElement.dataset.palette = palette;
+  for (const control of paletteControls) control.value = palette;
+}
+
+const savedPalette = readSetting('palette');
+setPalette(['paper', 'modern', 'forest'].includes(savedPalette) ? savedPalette : 'paper');
+setDarkMode(readSetting('theme') === 'dark');
+
+for (const control of paletteControls) {
+  control.addEventListener('change', () => {
+    setPalette(control.value);
+    saveSetting('palette', control.value);
+  });
+}
+
+for (const button of darkModeButtons) {
+  button.addEventListener('click', () => {
+    const enabled = document.documentElement.dataset.theme !== 'dark';
+    setDarkMode(enabled);
+    saveSetting('theme', enabled ? 'dark' : 'light');
+  });
+}
 
 async function loadBook() {
   const pdfjs = await import(pdfJsBase + 'pdf.mjs');
