@@ -291,8 +291,8 @@ body.reader-expanded { overflow: hidden; }
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, var(--band), transparent 140%),
-    url("./public/books/study-room.webp") center / cover;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--band) 82%, transparent), transparent 78%),
+    url("./public/books/study-room.webp?v=woodland") center 55% / cover;
 }
 :root[data-palette="modern"] .study-feature::before { background-blend-mode: luminosity; }
 .study-copy h1 {
@@ -344,7 +344,11 @@ body.reader-expanded { overflow: hidden; }
 .study-panel summary { cursor: pointer; color: var(--accent); padding: .55rem; }
 @media (max-width: 42rem) {
   .study-feature { grid-template-columns: 1fr; gap: .8rem; min-height: 0; }
-  .study-feature::before { background-position: 60% center; }
+  .study-feature::before {
+    background-image: linear-gradient(0deg, var(--band) 4%, transparent 95%),
+      url("./public/books/study-room.webp?v=woodland");
+    background-position: 60% center;
+  }
   .study-display { grid-row: 1; padding: .4rem; }
   .study-display .cover { width: 7.5rem; }
   .study-copy h2 { font-size: clamp(2rem, 8vw, 3rem); }
