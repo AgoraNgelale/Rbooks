@@ -114,14 +114,6 @@ button:disabled { opacity: .48; cursor: default; }
 h1, h2 { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; line-height: 1.04; font-weight: 500; }
 .muted { color: var(--muted); }
 main { max-width: 72rem; margin-inline: auto; padding: 0 clamp(.75rem, 3.5vw, 2.25rem) 1.5rem; }
-#library { padding-block: 1rem; }
-.book {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 2rem;
-  padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--line);
-  border-radius: .9rem; background: var(--surface); box-shadow: 0 .5rem 1.25rem #0002;
-}
-.book h2 { font-size: clamp(1.45rem, 3vw, 2.5rem); margin: 0; }
-.primary { background: var(--accent); color: var(--button-ink); padding-inline: 1.15rem; }
 .cover {
   width: clamp(4rem, 9vw, 6.3rem); aspect-ratio: 2 / 3;
   flex: 0 0 auto; border-radius: .25rem .45rem .45rem .25rem;
@@ -129,7 +121,6 @@ main { max-width: 72rem; margin-inline: auto; padding: 0 clamp(.75rem, 3.5vw, 2.
   box-shadow: inset .2rem 0 .25rem #0006, .13rem .25rem .55rem #0005;
   filter: var(--cover-tint);
 }
-.book .cover { width: clamp(6rem, 18vw, 10rem); }
 .masthead, .reader-header {
   background: linear-gradient(110deg, #ffffff0c, transparent 54%), var(--band);
   color: var(--band-ink); border-bottom: 4px double var(--metal);
@@ -277,4 +268,86 @@ body.reader-expanded { overflow: hidden; }
   .contents { margin-inline-end: 0; }
   .bookmarks { margin-inline-start: 0; }
   #reader:not(.expanded) .reader-stage { margin-inline: 0; }
+}
+
+#library { padding-block: clamp(1rem, 3vw, 2.25rem); }
+.study-feature {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: center;
+  min-height: 29rem;
+  overflow: hidden;
+  padding: clamp(1.6rem, 5.6vw, 4.5rem);
+  border: 1px solid var(--metal);
+  border-radius: 1.1rem;
+  color: var(--band-ink);
+  background: var(--band);
+  box-shadow: 0 1rem 2.6rem #0003, inset 0 0 0 .3rem #ffffff10;
+}
+.study-feature::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, var(--band), transparent 140%),
+    url("./public/books/study-room.webp") center / cover;
+}
+:root[data-palette="modern"] .study-feature::before { background-blend-mode: luminosity; }
+.study-copy h1 {
+  margin: 0 0 1rem;
+  color: var(--metal);
+  font: 600 .8rem/1.4 system-ui, sans-serif;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.study-copy h2 {
+  margin: 0;
+  font-size: clamp(2.45rem, 6vw, 4.6rem);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.study-credit { margin: .9rem 0 1.65rem; }
+.study-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.3rem;
+  padding: .65rem 1.05rem;
+  background: var(--metal);
+  color: var(--band);
+  border-color: transparent;
+  font-weight: 650;
+}
+.study-open:hover { filter: brightness(1.12); }
+.study-feature :focus-visible { outline-color: var(--metal); }
+.study-position { max-width: 18rem; margin-top: 1.25rem; font-size: .83rem; }
+.study-position progress { display: block; width: 100%; height: .38rem; accent-color: var(--metal); }
+.study-position p { margin: .45rem 0 0; }
+.study-display { display: grid; place-items: center; padding: 1rem; perspective: 50rem; }
+.study-display .cover {
+  width: min(100%, 14rem);
+  transform: rotateY(-14deg) rotateZ(7deg);
+  box-shadow: .35rem .12rem 0 #ac986e, .6rem .25rem 0 #251d15, 1.4rem 1.5rem 2rem #0009;
+}
+.study-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; margin-top: 1.15rem; }
+.study-panel {
+  padding: 1.15rem clamp(.9rem, 2.5vw, 1.6rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  box-shadow: 0 .4rem 1rem #0001;
+}
+.study-panel h2 { font-size: 1.55rem; margin: 0 0 .6rem; }
+.study-panel .desk-list button { padding: .65rem .55rem; }
+.study-panel .desk-list li + li { border-top: 1px solid var(--line); }
+.study-panel summary { cursor: pointer; color: var(--accent); padding: .55rem; }
+@media (max-width: 42rem) {
+  .study-feature { grid-template-columns: 1fr; gap: .8rem; min-height: 0; }
+  .study-feature::before { background-position: 60% center; }
+  .study-display { grid-row: 1; padding: .4rem; }
+  .study-display .cover { width: 7.5rem; }
+  .study-copy h2 { font-size: clamp(2rem, 8vw, 3rem); }
+  .study-copy h2 br { display: none; }
+  .study-shortcuts { grid-template-columns: 1fr; }
 }

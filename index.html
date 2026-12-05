@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rbooks — Personal Library</title>
-  <link rel="stylesheet" href="./style.css?v=reading-desk-1">
-  <script type="module" src="./reader.js?v=reading-desk-1"></script>
+  <link rel="stylesheet" href="./style.css?v=study-room-1">
+  <script type="module" src="./reader.js?v=study-room-1"></script>
 </head>
 <body>
   <header class="masthead"><div class="bar"><a href="#" class="brand">Rbooks</a><div class="appearance">
@@ -17,18 +17,36 @@
         <button data-dark-mode type="button" aria-pressed="false" title="Dark mode" aria-label="Dark mode"><span aria-hidden="true" class="mode-icon"></span></button>
       </div></div></header>
   <main>
-    <section id="library">
-      <h1>My Library</h1>
-      <p class="muted">1 book</p>
-      <article class="book">
-        <div class="cover" aria-hidden="true"></div>
-        <div class="details">
-          <h2>Alice’s Adventures in Wonderland</h2>
-          <p class="muted">Lewis Carroll · Illustrated by John Tenniel</p>
-          <p id="progress" class="muted"></p>
-          <button id="open" class="primary" type="button">Read book</button>
+    <section id="library" aria-labelledby="library-title">
+      <article class="study-feature">
+        <div class="study-copy">
+          <h1 id="library-title">My Library</h1>
+          <h2>Alice’s Adventures<br> in Wonderland</h2>
+          <p class="study-credit">Lewis Carroll · Illustrated by John Tenniel</p>
+          <button id="open" class="study-open" type="button">Read book <span aria-hidden="true">→</span></button>
+          <div class="study-position">
+            <progress id="library-progress" max="77" value="0" aria-label="Reading progress"></progress>
+            <p id="progress">77 pages</p>
+          </div>
         </div>
+        <div class="study-display" aria-hidden="true"><div class="cover"></div></div>
       </article>
+      <div class="study-shortcuts">
+        <section class="study-panel" aria-labelledby="study-chapters-title">
+          <h2 id="study-chapters-title">Contents</h2>
+          <p id="study-chapter-status" class="desk-note" role="status">Finding chapters…</p>
+          <ol id="study-chapters" class="desk-list"></ol>
+          <details id="study-more" hidden>
+            <summary>More chapters</summary>
+            <ol id="study-other-chapters" class="desk-list" start="5"></ol>
+          </details>
+        </section>
+        <section class="study-panel" aria-labelledby="study-bookmarks-title">
+          <h2 id="study-bookmarks-title">Bookmarks</h2>
+          <p id="study-bookmark-empty" class="desk-note">Save a page in the reader to find it here.</p>
+          <ul id="study-bookmarks" class="desk-list"></ul>
+        </section>
+      </div>
     </section>
     <section id="reader" hidden aria-labelledby="reader-title">
       <header class="reader-header">

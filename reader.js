@@ -15,6 +15,7 @@ let pages = [];
 let displayedWidth;
 let chapters = [];
 let chapterScan;
+let requestedPage;
 const bookmarkButton = $('bookmark-page');
 let savedPages;
 try {
@@ -88,12 +89,12 @@ function setCurrent(page) {
   updateDesk(page);
 }
 
-function deskLink(label, page) {
+function deskLink(label, page, navigate = goTo) {
   const item = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = label;
-  button.onclick = () => goTo(page);
+  button.onclick = () => navigate(page);
   item.append(button);
   return item;
 }
@@ -116,13 +117,20 @@ function updateDesk(page) {
   bookmarkButton.textContent = savedPages.has(page) ? 'Remove bookmark' : 'Save this page';
 }
 
+function openAt(page) {
+  requestedPage = page;
+  location.hash = 'read';
+}
+
 function renderBookmarks() {
-  const items = [...savedPages].sort((a, b) => a - b).map(page => {
+  const entries = [...savedPages].sort((a, b) => a - b).map(page => {
     const chapter = activeChapter(page);
-    return deskLink('Page ' + page + (chapter ? ' · ' + chapter.title : ''), page);
+    return { page, label: 'Page ' + page + (chapter ? ' · ' + chapter.title : '') };
   });
-  $('bookmarks').replaceChildren(...items);
-  $('bookmark-empty').hidden = items.length > 0;
+  $('bookmarks').replaceChildren(...entries.map(({ label, page }) => deskLink(label, page)));
+  $('study-bookmarks').replaceChildren(...entries.map(({ label, page }) => deskLink(label, page, openAt)));
+  $('bookmark-empty').hidden = entries.length > 0;
+  $('study-bookmark-empty').hidden = entries.length > 0;
 }
 
 bookmarkButton.onclick = () => {
@@ -162,11 +170,16 @@ async function findChapters(pdf) {
     const title = chapterTitles[index];
     const item = deskLink(chapterNumbers[index] + '. ' + title, page);
     $('chapters').append(item);
+    const shortcut = deskLink(chapterNumbers[index] + '. ' + title, page, openAt);
+    $(index < 4 ? 'study-chapters' : 'study-other-chapters').append(shortcut);
     return { title, page, button: item.firstElementChild };
   });
   $('chapter-status').hidden = chapters.length > 0;
   $('chapter-status').textContent = 'Chapter headings are unavailable.';
-  updateDesk(currentPage);
+  $('study-chapter-status').hidden = chapters.length > 0;
+  $('study-chapter-status').textContent = $('chapter-status').textContent;
+  $('study-more').hidden = !$('study-other-chapters').children.length;
+  if (!reader.hidden && pages.length) updateDesk(currentPage);
   renderBookmarks();
 }
 
@@ -273,6 +286,21 @@ paper.addEventListener('scroll', () => {
   scrollFrame = requestAnimationFrame(syncScroll);
 }, { passive: true });
 
+function prepareBook() {
+  documentPromise ??= loadBook().catch(error => {
+    documentPromise = null;
+    throw error;
+  });
+  return documentPromise;
+}
+
+function scanChapters(pdf) {
+  chapterScan ??= findChapters(pdf).catch(() => {
+    $('chapter-status').textContent = 'Chapter headings are unavailable.';
+    $('study-chapter-status').textContent = $('chapter-status').textContent;
+  });
+}
+
 async function route() {
   const reading = location.hash === '#read';
   $('library').hidden = reading;
@@ -280,14 +308,21 @@ async function route() {
   if (!reading) {
     exitFullscreen().catch(() => {});
     const saved = readSetting('page');
-    $('progress').textContent = saved ? 'Last opened on page ' + saved : 'PDF · 77 pages';
-    $('open').textContent = saved ? 'Continue reading' : 'Read book';
+    const total = book?.numPages ?? 77;
+    $('library-progress').max = total;
+    $('library-progress').value = saved ? currentPage : 0;
+    $('progress').textContent = saved ? 'Page ' + currentPage + ' of ' + total : total + ' pages';
+    const arrow = $('open').lastElementChild;
+    $('open').replaceChildren(saved ? 'Continue reading' : 'Read book', arrow);
+    renderBookmarks();
+    prepareBook().then(scanChapters).catch(() => {
+      $('study-chapter-status').textContent = 'Chapter headings are unavailable.';
+    });
     return;
   }
   status.textContent = 'Loading book…';
   try {
-    documentPromise ??= loadBook();
-    book = await documentPromise;
+    book = await prepareBook();
     if ($('reader').hidden) return;
     $('total').textContent = String(book.numPages);
     pageInput.max = book.numPages;
@@ -301,20 +336,19 @@ async function route() {
       });
       paper.replaceChildren(...pages);
     }
+    const target = requestedPage ?? currentPage;
+    requestedPage = undefined;
     layoutPages();
-    goTo(currentPage);
+    goTo(target);
     renderBookmarks();
-    chapterScan ??= findChapters(book).catch(() => {
-      $('chapter-status').textContent = 'Chapter headings are unavailable.';
-    });
+    scanChapters(book);
     status.textContent = '';
   } catch {
-    documentPromise = null;
     status.textContent = 'The reader could not load. You can open the original PDF below.';
   }
 }
 
-$('open').onclick = () => { location.hash = 'read'; };
+$('open').onclick = () => openAt(currentPage);
 $('previous').onclick = () => goTo(currentPage - 1);
 $('next').onclick = () => goTo(currentPage + 1);
 pageInput.onchange = () => goTo(pageInput.valueAsNumber);
