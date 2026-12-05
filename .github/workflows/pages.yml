@@ -16,6 +16,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -25,8 +27,12 @@ jobs:
           mkdir -p site
           cp index.html style.css reader.js site/
           cp -r public site/
+          touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+          name: ${{ env.PAGES_ARTIFACT }}
       - uses: actions/deploy-pages@v4
         id: deploy
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
