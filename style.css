@@ -46,3 +46,21 @@ button:disabled { cursor: default; opacity: .55; }
 canvas { display: block; margin-inline: auto; background: white; }
 .pdf-link { display: inline-block; margin-top: 1rem; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.reader-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.paper { position: relative; height: 70vh; height: 70dvh; overflow: auto; overscroll-behavior: contain; background: var(--line); }
+.page-slot { width: var(--page-width); aspect-ratio: var(--page-ratio); margin: 0 auto .75rem; display: grid; place-items: center; background: white; }
+.page-slot:last-child { margin-bottom: 0; }
+.page-slot canvas { max-width: 100%; }
+#status:empty { display: none; }
+#reader.expanded {
+  position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column;
+  padding: max(.5rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right))
+    max(.5rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
+  background: var(--bg);
+}
+body.reader-expanded { overflow: hidden; }
+#reader.expanded h1, #reader.expanded .pdf-link { display: none; }
+#reader.expanded .controls { margin-block: .5rem; }
+#reader.expanded .paper { flex: 1; min-height: 0; width: 100%; max-width: none; }
+.paper:has(.page-slot)::after { content: ''; display: block; height: max(0px, calc(100% - var(--page-height, 0px))); }

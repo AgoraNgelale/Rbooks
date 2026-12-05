@@ -26,7 +26,7 @@
       </article>
     </section>
     <section id="reader" hidden aria-labelledby="reader-title">
-      <a href="#" class="back">← My Library</a>
+      <div class="reader-header"><a href="#" class="back">← My Library</a><button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button></div>
       <h1 id="reader-title">Alice’s Adventures in Wonderland</h1>
       <div class="controls" aria-label="Page and zoom controls">
         <button id="previous" type="button" disabled>Previous</button>
@@ -36,7 +36,7 @@
         <label>Zoom <select id="zoom" disabled><option value="1">Fit width</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
       </div>
       <p id="status" role="status"></p>
-      <div id="paper" class="paper" tabindex="0" aria-label="PDF page"><canvas id="canvas" hidden></canvas></div>
+      <div id="paper" class="paper" tabindex="0" aria-label="Scrollable PDF pages"></div>
       <a class="pdf-link" href="./public/books/alice-in-wonderland.pdf" target="_blank" rel="noopener">Open original PDF</a>
     </section>
   </main>
