@@ -27,6 +27,11 @@ jobs:
           mkdir -p site
           cp index.html style.css reader.js site/
           cp -r public site/
+          curl --fail --silent --show-error --location --retry 3 \
+            --user-agent 'Rbooks/1.0 (https://github.com/AgoraNgelale/Rbooks)' \
+            'https://upload.wikimedia.org/wikipedia/commons/5/51/The_Wonderful_Wizard_of_Oz.pdf' \
+            --output site/public/books/the-wonderful-wizard-of-oz.pdf
+          echo 'e5c384de4ef70f14f967d0c53afb1ea9ec290210  site/public/books/the-wonderful-wizard-of-oz.pdf' | sha1sum --check
           touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

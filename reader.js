@@ -1,5 +1,9 @@
 const $ = (id) => document.getElementById(id);
-const pdfUrl = new URL('./public/books/alice-in-wonderland.pdf', import.meta.url).href;
+const isOz = new URLSearchParams(location.search).get('book') === 'oz';
+const ozTitle = 'The Wonderful Wizard of Oz';
+const ozPages = 312;
+const pdfFile = isOz ? 'the-wonderful-wizard-of-oz.pdf' : 'alice-in-wonderland.pdf';
+const pdfUrl = new URL('./public/books/' + pdfFile, import.meta.url).href;
 const pdfJsBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 const pageInput = $('page');
 const zoom = $('zoom');
@@ -35,11 +39,15 @@ const renders = new Map();
 let currentPage = Math.max(1, parseInt(readSetting('page'), 10) || 1);
 
 function readSetting(key) {
-  try { return localStorage.getItem('rbooks.alice.' + key); } catch { return null; }
+  try { return localStorage.getItem('rbooks.' + ((key === 'theme' || key === 'palette' || !isOz) ? 'alice' : 'oz') + '.' + key); } catch { return null; }
+}
+
+function readBookProgress(id) {
+  try { return localStorage.getItem('rbooks.' + id + '.page'); } catch { return null; }
 }
 
 function saveSetting(key, value) {
-  try { localStorage.setItem('rbooks.alice.' + key, value); } catch { /* Storage may be disabled. */ }
+  try { localStorage.setItem('rbooks.' + ((key === 'theme' || key === 'palette' || !isOz) ? 'alice' : 'oz') + '.' + key, value); } catch { /* Storage may be disabled. */ }
 }
 
 function setDarkMode(enabled) {
@@ -295,6 +303,10 @@ function prepareBook() {
 }
 
 function scanChapters(pdf) {
+  if (isOz) {
+    $('chapter-status').textContent = 'Use the page number to jump to a page.';
+    return;
+  }
   chapterScan ??= findChapters(pdf).catch(() => {
     $('chapter-status').textContent = 'Chapter headings are unavailable.';
     $('study-chapter-status').textContent = $('chapter-status').textContent;
@@ -302,11 +314,14 @@ function scanChapters(pdf) {
 }
 
 async function route() {
-  const reading = location.hash === '#read';
+  const reading = isOz || location.hash === '#read';
   $('library').hidden = reading;
   $('reader').hidden = !reading;
   if (!reading) {
     exitFullscreen().catch(() => {});
+    const ozPage = readBookProgress('oz');
+    $('oz-progress').textContent = ozPage ? 'Page ' + ozPage + ' of ' + ozPages : ozPages + ' pages';
+    $('open-oz').firstChild.textContent = ozPage ? 'Continue reading ' : 'Read book ';
     const saved = readSetting('page');
     const total = book?.numPages ?? 77;
     $('library-progress').max = total;
@@ -361,4 +376,14 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'ArrowLeft') goTo(currentPage - 1);
   if (event.key === 'ArrowRight') goTo(currentPage + 1);
 });
+if (isOz) {
+  $('reader-title').textContent = ozTitle;
+  document.title = ozTitle + ' — Rbooks';
+  reader.querySelector('.book-title p').textContent = 'L. Frank Baum';
+  const cover = reader.querySelector('.cover');
+  cover.classList.add('oz-cover');
+  cover.textContent = 'OZ';
+  reader.querySelector('.pdf-link').href = 'https://upload.wikimedia.org/wikipedia/commons/5/51/The_Wonderful_Wizard_of_Oz.pdf';
+  for (const link of reader.querySelectorAll('.brand, .back')) link.href = './';
+}
 route();

@@ -355,3 +355,17 @@ body.reader-expanded { overflow: hidden; }
   .study-copy h2 br { display: none; }
   .study-shortcuts { grid-template-columns: 1fr; }
 }
+
+.library-shelf { margin-top: 1.15rem; }
+.shelf-book { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.shelf-book h3 { margin: 0; font: 500 1.32rem/1.15 Georgia, serif; }
+.shelf-book .study-open { margin-top: .45rem; text-decoration: none; }
+.oz-cover {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 40%, #227a5a, #092d29 80%);
+  border: 4px double #e8c77d;
+  color: #f9e3aa;
+  font: italic 700 clamp(1.2rem, 3vw, 2.2rem)/1 Georgia, serif;
+  filter: none;
+}

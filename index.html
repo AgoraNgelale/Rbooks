@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rbooks — Personal Library</title>
-  <link rel="stylesheet" href="./style.css?v=study-room-2">
-  <script type="module" src="./reader.js?v=dark-default"></script>
+  <link rel="stylesheet" href="./style.css?v=oz">
+  <script type="module" src="./reader.js?v=oz"></script>
 </head>
 <body>
   <header class="masthead"><div class="bar"><a href="#" class="brand">Rbooks</a><div class="appearance">
@@ -31,6 +31,18 @@
         </div>
         <div class="study-display" aria-hidden="true"><div class="cover"></div></div>
       </article>
+      <section class="study-panel library-shelf" aria-labelledby="shelf-title">
+        <h2 id="shelf-title">On the shelf</h2>
+        <article class="shelf-book">
+          <div class="cover oz-cover" aria-hidden="true">OZ</div>
+          <div>
+            <h3>The Wonderful Wizard of Oz</h3>
+            <p class="desk-note">L. Frank Baum · Illustrated by W. W. Denslow</p>
+            <p class="desk-note" id="oz-progress">312 pages</p>
+            <a id="open-oz" href="?book=oz#read" class="study-open">Read book <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </section>
       <div class="study-shortcuts">
         <section class="study-panel" aria-labelledby="study-chapters-title">
           <h2 id="study-chapters-title">Contents</h2>
