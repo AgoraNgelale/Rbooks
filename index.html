@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rbooks — Personal Library</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./reader.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="bar"><a href="#" class="brand">R<span>books</span></a><button id="theme" type="button" aria-pressed="false">Dark mode</button></div>
+  </header>
+  <main>
+    <section id="library">
+      <h1>My Library</h1>
+      <p class="muted">1 book</p>
+      <article class="book">
+        <div class="cover" aria-hidden="true"><span>Lewis Carroll</span><strong>Alice’s<br>Adventures in<br>Wonderland</strong><span>✦</span></div>
+        <div class="details">
+          <h2>Alice’s Adventures in Wonderland</h2>
+          <p class="muted">Lewis Carroll · Illustrated by John Tenniel</p>
+          <p id="progress" class="muted"></p>
+          <button id="open" class="primary" type="button">Read book</button>
+        </div>
+      </article>
+    </section>
+    <section id="reader" hidden aria-labelledby="reader-title">
+      <a href="#" class="back">← My Library</a>
+      <h1 id="reader-title">Alice’s Adventures in Wonderland</h1>
+      <div class="controls" aria-label="Page and zoom controls">
+        <button id="previous" type="button" disabled>Previous</button>
+        <label>Page <input id="page" type="number" min="1" value="1" disabled></label>
+        <span id="total"></span>
+        <button id="next" type="button" disabled>Next</button>
+        <label>Zoom <select id="zoom" disabled><option value="1">Fit width</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+      </div>
+      <p id="status" role="status"></p>
+      <div id="paper" class="paper" tabindex="0" aria-label="PDF page"><canvas id="canvas" hidden></canvas></div>
+      <a class="pdf-link" href="./public/books/alice-in-wonderland.pdf" target="_blank" rel="noopener">Open original PDF</a>
+    </section>
+  </main>
+</body>
+</html>
