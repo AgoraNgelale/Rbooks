@@ -48,9 +48,15 @@ canvas { display: block; margin-inline: auto; background: white; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .reader-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.paper { position: relative; height: 70vh; height: 70dvh; overflow: auto; overscroll-behavior: contain; background: var(--line); }
-.page-slot { width: var(--page-width); aspect-ratio: var(--page-ratio); margin: 0 auto .75rem; display: grid; place-items: center; background: white; }
-.page-slot:last-child { margin-bottom: 0; }
+.paper {
+  position: relative; display: flex; height: 70vh; height: 70dvh;
+  overscroll-behavior: contain; background: var(--line); scroll-snap-type: x mandatory;
+}
+.page-slot {
+  flex: 0 0 max(100%, var(--page-width)); align-self: flex-start;
+  min-height: 100%; display: grid; justify-items: center; align-content: start;
+  scroll-snap-align: start; scroll-snap-stop: always;
+}
 .page-slot canvas { max-width: 100%; }
 #status:empty { display: none; }
 #reader.expanded {
@@ -63,4 +69,3 @@ body.reader-expanded { overflow: hidden; }
 #reader.expanded h1, #reader.expanded .pdf-link { display: none; }
 #reader.expanded .controls { margin-block: .5rem; }
 #reader.expanded .paper { flex: 1; min-height: 0; width: 100%; max-width: none; }
-.paper:has(.page-slot)::after { content: ''; display: block; height: max(0px, calc(100% - var(--page-height, 0px))); }

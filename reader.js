@@ -11,10 +11,8 @@ const themeButton = $('theme');
 let documentPromise;
 let book;
 let pages = [];
-let pageSize;
 let displayedWidth;
 let scrollFrame;
-let swipeStart;
 const renders = new Map();
 let currentPage = Math.max(1, parseInt(readSetting('page'), 10) || 1);
 
@@ -67,7 +65,7 @@ async function renderPage(slot, index) {
     const page = await book.getPage(index + 1);
     if (renders.get(slot) !== render) return;
     const natural = page.getViewport({ scale: 1 });
-    const scale = Math.min(displayedWidth / natural.width, slot.clientHeight / natural.height);
+    const scale = displayedWidth / natural.width;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
     const viewport = page.getViewport({ scale: scale * pixelRatio });
     const canvas = document.createElement('canvas');
@@ -85,10 +83,10 @@ async function renderPage(slot, index) {
 }
 
 function renderNearby() {
-  const top = paper.scrollTop - paper.clientHeight;
-  const bottom = paper.scrollTop + 2 * paper.clientHeight;
+  const start = paper.scrollLeft - paper.clientWidth;
+  const end = paper.scrollLeft + 2 * paper.clientWidth;
   pages.forEach((slot, index) => {
-    const nearby = slot.offsetTop < bottom && slot.offsetTop + slot.offsetHeight > top;
+    const nearby = slot.offsetLeft < end && slot.offsetLeft + slot.offsetWidth > start;
     const render = renders.get(slot);
     if (nearby && !render) renderPage(slot, index);
     if (!nearby && render) discard(slot, render);
@@ -97,8 +95,8 @@ function renderNearby() {
 
 function syncScroll() {
   if (reader.hidden || !pages.length) return;
-  const marker = paper.scrollTop + Math.min(paper.clientHeight / 4, 120);
-  const index = pages.findIndex(slot => slot.offsetTop + slot.offsetHeight > marker);
+  const marker = paper.scrollLeft + paper.clientWidth / 2;
+  const index = pages.findIndex(slot => slot.offsetLeft + slot.offsetWidth > marker);
   setCurrent(index === -1 ? pages.length : index + 1);
   renderNearby();
 }
@@ -111,7 +109,7 @@ function goTo(page) {
   const target = Math.max(1, Math.min(pages.length, Math.trunc(page)));
   pageInput.value = target;
   setCurrent(target);
-  paper.scrollTop = pages[target - 1].offsetTop;
+  paper.scrollTo({ left: pages[target - 1].offsetLeft, top: 0 });
   renderNearby();
 }
 
@@ -121,16 +119,8 @@ function layoutPages() {
   if (!width || width === displayedWidth) return;
   displayedWidth = width;
   paper.style.setProperty('--page-width', width + 'px');
-  paper.style.setProperty('--page-height', pages[pages.length - 1].offsetHeight + 'px');
   for (const [slot, render] of renders) discard(slot, render);
   goTo(currentPage);
-}
-
-async function preparePages() {
-  const pdf = await loadBook();
-  const firstPage = await pdf.getPage(1);
-  pageSize = firstPage.getViewport({ scale: 1 });
-  return pdf;
 }
 
 function setExpanded(expanded) {
@@ -163,23 +153,6 @@ paper.addEventListener('scroll', () => {
   scrollFrame = requestAnimationFrame(syncScroll);
 }, { passive: true });
 
-paper.addEventListener('touchstart', (event) => {
-  swipeStart = event.touches.length === 1 ? event.touches[0] : null;
-}, { passive: true });
-paper.addEventListener('touchcancel', () => { swipeStart = null; });
-paper.addEventListener('touchend', (event) => {
-  const start = swipeStart;
-  swipeStart = null;
-  if (!start || event.touches.length || paper.scrollWidth > paper.clientWidth + 2) return;
-  const end = event.changedTouches[0];
-  if (!end) return;
-  const horizontal = end.clientX - start.clientX;
-  const vertical = end.clientY - start.clientY;
-  if (Math.abs(horizontal) >= 50 && Math.abs(horizontal) > 1.5 * Math.abs(vertical)) {
-    goTo(currentPage + (horizontal < 0 ? 1 : -1));
-  }
-}, { passive: true });
-
 async function route() {
   const reading = location.hash === '#read';
   $('library').hidden = reading;
@@ -193,7 +166,7 @@ async function route() {
   }
   status.textContent = 'Loading book…';
   try {
-    documentPromise ??= preparePages();
+    documentPromise ??= loadBook();
     book = await documentPromise;
     if ($('reader').hidden) return;
     $('total').textContent = 'of ' + book.numPages;
@@ -201,7 +174,6 @@ async function route() {
     pageInput.disabled = false;
     zoom.disabled = false;
     if (!pages.length) {
-      paper.style.setProperty('--page-ratio', pageSize.width + ' / ' + pageSize.height);
       pages = Array.from({ length: book.numPages }, () => {
         const slot = document.createElement('div');
         slot.className = 'page-slot';
